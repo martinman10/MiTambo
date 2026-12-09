@@ -52,7 +52,7 @@
     </section>
 
     <section id="herdScreen" class="screen">
-      <div class="page-heading"><h2>Rodeo</h2><p>Buscá por número de caravana.</p></div>
+      <div class="page-heading"><h2>Vacas</h2><p>Buscá por número de caravana.</p></div>
       <input id="searchInput" class="search" type="search" placeholder="🔎  Buscar caravana" autocomplete="off">
       <div class="filter-chips" id="filters">
         <button class="chip selected" data-filter="all">Todas</button>
@@ -66,11 +66,13 @@
     </section>
 
     <section id="calvingListScreen" class="screen">
+      <div class="filter-chips"><button class="chip selected" data-screen="calvingListScreen">Próximas a parir</button><button class="chip" data-screen="dryListScreen">Próximas a secar</button></div>
       <div class="page-heading"><h2>Próximas a parir</h2><p>Ordenadas por fecha estimada.</p></div>
       <div id="allDueList" class="animal-list"></div>
     </section>
 
     <section id="dryListScreen" class="screen">
+      <div class="filter-chips"><button class="chip" data-screen="calvingListScreen">Próximas a parir</button><button class="chip selected" data-screen="dryListScreen">Próximas a secar</button></div>
       <div class="page-heading"><h2>Próximas a secar</h2><p>Fecha prevista de secado.</p></div>
       <div id="allDryList" class="animal-list"></div>
     </section>
@@ -91,9 +93,10 @@
           <label class="birth-choice"><input type="radio" name="birthResult" value="male"><span>♂</span><b>Macho</b></label>
           <label class="birth-choice"><input type="radio" name="birthResult" value="twins"><span>🐄</span><b>Mellizos</b></label>
           <label class="birth-choice"><input type="radio" name="birthResult" value="stillborn"><span>—</span><b>Mortinato</b></label>
+          <label class="birth-choice"><input type="radio" name="birthResult" value="other"><span>…</span><b>Otro</b></label>
         </div>
         <label>Caravana de la cría <span class="optional">si ya la tiene</span><input id="calfTag" inputmode="numeric" placeholder="Ingresar número"></label>
-        <label class="toggle-row"><input id="autoHeifer" type="checkbox" checked><span><b>Si es hembra, agregarla al rodeo</b><small>Se crea su ficha como ternera.</small></span></label>
+        <label id="heiferRow" class="toggle-row hidden"><input id="autoHeifer" type="checkbox"><span><b>Agregar la hembra como vaca nueva</b><small>Si no lo marcás, solo queda anotada en el parto.</small></span></label>
         <label>Nota <span class="optional">opcional</span><input id="birthNote" placeholder="Ej. parto asistido"></label>
         <button class="submit-button" type="submit">Guardar parto</button>
       </form>
@@ -104,27 +107,28 @@
       <form id="cowForm" class="mobile-form">
         <label>Número de caravana <input id="newTag" required inputmode="numeric" placeholder="Ej. 0284"></label>
         <label>Nombre <span class="optional">opcional</span><input id="newName" placeholder="Nombre de la vaca"></label>
-        <label>Fecha de nacimiento <input id="newBirth" type="date"></label>
         <label>Estado <select id="newStatus"><option value="milking">En ordeñe</option><option value="pregnant">Preñada</option><option value="dry">Seca</option><option value="heifer">Ternera / vaquillona</option></select></label>
-        <label>Fecha probable de parto <input id="newDue" type="date"></label>
-        <label>Fecha prevista de secado <input id="newDry" type="date"></label>
+        <label>Cantidad de partos <input id="newCount" type="number" inputmode="numeric" min="0" placeholder="0"></label>
+        <label>Fecha probable de parto <span class="optional">opcional</span><input id="newDue" type="date"></label>
+        <label>Toro del que está preñada <span class="optional">opcional</span><input id="newBull" inputmode="numeric" placeholder="Ej. 432"></label>
+        <label>Fecha prevista de secado <span class="optional">si la dejás vacía y hay fecha de parto, se calcula 60 días antes</span><input id="newDry" type="date"></label>
         <label>Observaciones <textarea id="newNotes" rows="3" placeholder="Opcional"></textarea></label>
         <button class="submit-button" type="submit">Guardar ficha</button>
       </form>
     </section>
 
     <section id="cowDetailScreen" class="screen">
-      <div class="detail-top"><button class="back-button" data-screen="herdScreen">← Rodeo</button><button id="editCowButton" class="text-button">Editar</button></div>
+      <div class="detail-top"><button class="back-button" data-screen="herdScreen">← Vacas</button><button id="editCowButton" class="text-button">Editar</button></div>
       <div id="cowDetail"></div>
     </section>
   </main>
 
   <nav class="bottom-nav">
     <button class="nav-item active" data-screen="homeScreen"><span>⌂</span><small>Inicio</small></button>
-    <button class="nav-item" data-screen="herdScreen"><span>🐄</span><small>Rodeo</small></button>
+    <button class="nav-item" data-screen="herdScreen"><span>🐄</span><small>Vacas</small></button>
     <button class="nav-item nav-center" data-screen="calvingScreen"><span>＋</span><small>Parto</small></button>
     <button class="nav-item" data-screen="milkingScreen"><span>◉</span><small>Ordeñe</small></button>
-    <button class="nav-item" data-screen="calvingListScreen"><span>▦</span><small>Agenda</small></button>
+    <button class="nav-item" data-screen="calvingListScreen"><span>▦</span><small>Próximas</small></button>
   </nav>
 
   <dialog id="editDialog">
@@ -134,7 +138,9 @@
       <label>Caravana <input id="editTag" required inputmode="numeric"></label>
       <label>Nombre <input id="editName"></label>
       <label>Estado <select id="editStatus"><option value="milking">En ordeñe</option><option value="pregnant">Preñada</option><option value="dry">Seca</option><option value="heifer">Ternera / vaquillona</option></select></label>
+      <label>Cantidad de partos <input id="editCount" type="number" inputmode="numeric" min="0"></label>
       <label>Fecha probable de parto <input id="editDue" type="date"></label>
+      <label>Toro del que está preñada <input id="editBull" inputmode="numeric"></label>
       <label>Fecha prevista de secado <input id="editDry" type="date"></label>
       <label>Último parto <input id="editLastCalving" type="date"></label>
       <label>Observaciones <textarea id="editNotes" rows="3"></textarea></label>
