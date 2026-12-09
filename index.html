@@ -8,13 +8,15 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Mi Tambo">
   <title>Mi Tambo</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="app-header">
     <div class="brand">
-      <div class="brand-mark">MT</div>
+      <div class="brand-mark"><img src="icon.svg" alt="Mi Tambo"></div>
       <div><p>GESTIÓN DEL TAMBO</p><h1>Mi Tambo</h1></div>
     </div>
     <button id="installBtn" class="install-btn hidden" aria-label="Instalar aplicación">＋ Instalar</button>
@@ -110,7 +112,9 @@
         <label>Estado <select id="newStatus"><option value="milking">En ordeñe</option><option value="pregnant">Preñada</option><option value="dry">Seca</option><option value="heifer">Ternera / vaquillona</option></select></label>
         <label>Cantidad de partos <input id="newCount" type="number" inputmode="numeric" min="0" placeholder="0"></label>
         <label>Fecha probable de parto <span class="optional">opcional</span><input id="newDue" type="date"></label>
-        <label>Toro del que está preñada <span class="optional">opcional</span><input id="newBull" inputmode="numeric" placeholder="Ej. 432"></label>
+        <label>Toro del que está preñada <span class="optional">número o nombre, opcional</span><input id="newBull" placeholder="Ej. Battisti"></label>
+        <label>Fecha de ecografía <span class="optional">opcional</span><input id="newEco" type="date"></label>
+        <label>Litros por día <span class="optional">opcional</span><input id="newLiters" type="number" inputmode="decimal" min="0" step="any" placeholder="Ej. 21"></label>
         <label>Fecha prevista de secado <span class="optional">si la dejás vacía y hay fecha de parto, se calcula 60 días antes</span><input id="newDry" type="date"></label>
         <label>Observaciones <textarea id="newNotes" rows="3" placeholder="Opcional"></textarea></label>
         <button class="submit-button" type="submit">Guardar ficha</button>
@@ -140,7 +144,9 @@
       <label>Estado <select id="editStatus"><option value="milking">En ordeñe</option><option value="pregnant">Preñada</option><option value="dry">Seca</option><option value="heifer">Ternera / vaquillona</option></select></label>
       <label>Cantidad de partos <input id="editCount" type="number" inputmode="numeric" min="0"></label>
       <label>Fecha probable de parto <input id="editDue" type="date"></label>
-      <label>Toro del que está preñada <input id="editBull" inputmode="numeric"></label>
+      <label>Toro del que está preñada <input id="editBull"></label>
+      <label>Fecha de ecografía <input id="editEco" type="date"></label>
+      <label>Litros por día <input id="editLiters" type="number" inputmode="decimal" min="0" step="any"></label>
       <label>Fecha prevista de secado <input id="editDry" type="date"></label>
       <label>Último parto <input id="editLastCalving" type="date"></label>
       <label>Observaciones <textarea id="editNotes" rows="3"></textarea></label>
@@ -148,6 +154,13 @@
       <button id="deleteAnimal" type="button" class="delete-button">Eliminar ficha</button>
     </form>
   </dialog>
+  <dialog id="photoDialog">
+    <div class="dialog-title"><h2>Foto</h2><button type="button" id="closePhoto" class="close-button">×</button></div>
+    <img id="photoView" class="photo-view" alt="Foto de la vaca">
+    <p id="photoDate" class="photo-date"></p>
+    <button id="deletePhoto" type="button" class="delete-button photo-delete">Eliminar foto</button>
+  </dialog>
+  <input id="photoInput" type="file" accept="image/*" hidden>
   <div id="toast" role="status" class="toast"></div>
   <script src="app.js"></script>
 </body>
