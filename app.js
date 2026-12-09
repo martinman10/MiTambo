@@ -35,7 +35,7 @@ function go(screenId){
  render();
 }
 function card(c,sub=""){
- return `<button class="animal-card" data-cow="${esc(c.id)}"><span class="animal-icon">🐄</span><span class="animal-main"><strong>Caravana ${esc(c.tag)}${c.name?` · ${esc(c.name)}`:""}</strong><small>${esc(sub|| (c.due?`Parto: ${fmt(c.due)}`:"Abrir ficha del animal"))}</small></span><span class="status ${c.status}">${STATUS[c.status]||"Animal"}</span></button>`;
+ return `<button class="animal-card" data-cow="${esc(c.id)}"><span class="animal-icon"><img src="icon.svg" alt=""></span><span class="animal-main"><strong>Caravana ${esc(c.tag)}${c.name?` · ${esc(c.name)}`:""}</strong><small>${esc(sub|| (c.due?`Parto: ${fmt(c.due)}`:"Abrir ficha del animal"))}</small></span><span class="status ${c.status}">${STATUS[c.status]||"Animal"}</span></button>`;
 }
 function empty(msg){return `<div class="empty">${msg}</div>`}
 function renderSummary(){
@@ -49,7 +49,7 @@ function renderAgenda(target,list,type){
  $(target).innerHTML=list.length?list.map(c=>{
   const date=type==="due"?c.due:c.dry;
   const n=daysTo(date);const detail=n<0?`Fecha pasada · ${Math.abs(n)} días`:n===0?"Hoy":`En ${n} días`;
-  const bull=type==="due"&&c.bull?` · Toro ${c.bull}`:"";
+  const bull=type==="due"&&c.bull?`\nToro ${c.bull}`:"";
   return card(c,`${fmt(date)} · ${detail}${bull}`);
  }).join(""):empty("No hay animales en esta lista.");
 }

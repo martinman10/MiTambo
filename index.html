@@ -30,10 +30,10 @@
 
       <div class="quick-actions">
         <button class="quick primary" data-screen="calvingScreen">
-          <span class="quick-icon">＋</span><span><b>Registrar parto</b><small>Ingresar nacimiento</small></span>
+          <span class="quick-icon"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span><b>Registrar parto</b><small>Ingresar nacimiento</small></span>
         </button>
         <button class="quick" data-screen="addCowScreen">
-          <span class="quick-icon">🐄</span><span><b>Agregar vaca</b><small>Nueva ficha</small></span>
+          <span class="quick-icon"><svg class="ic" viewBox="0 0 24 24"><path d="M4.5 8.5C2.8 8.5 2 7.3 2 5.5c2.4 0 3.8.7 4.8 1.8"/><path d="M19.5 8.5c1.7 0 2.5-1.2 2.5-3-2.4 0-3.8.7-4.8 1.8"/><path d="M6.8 7.3C8 6 10 5.3 12 5.3s4 .7 5.2 2l.8 7.2c.3 3-2.7 5.2-6 5.2s-6.3-2.2-6-5.2z"/><path d="M9 16.5h6"/><circle cx="9.3" cy="11.5" r=".6"/><circle cx="14.7" cy="11.5" r=".6"/></svg></span><span><b>Agregar vaca</b><small>Nueva ficha</small></span>
         </button>
       </div>
 
@@ -55,7 +55,7 @@
 
     <section id="herdScreen" class="screen">
       <div class="page-heading"><h2>Vacas</h2><p>Buscá por número de caravana.</p></div>
-      <input id="searchInput" class="search" type="search" placeholder="🔎  Buscar caravana" autocomplete="off">
+      <input id="searchInput" class="search" type="search" placeholder="Buscar caravana" autocomplete="off">
       <div class="filter-chips" id="filters">
         <button class="chip selected" data-filter="all">Todas</button>
         <button class="chip" data-filter="milking">En ordeñe</button>
@@ -93,8 +93,8 @@
         <div class="birth-choices">
           <label class="birth-choice"><input type="radio" name="birthResult" value="female" required><span>♀</span><b>Hembra</b></label>
           <label class="birth-choice"><input type="radio" name="birthResult" value="male"><span>♂</span><b>Macho</b></label>
-          <label class="birth-choice"><input type="radio" name="birthResult" value="twins"><span>🐄</span><b>Mellizos</b></label>
-          <label class="birth-choice"><input type="radio" name="birthResult" value="stillborn"><span>—</span><b>Mortinato</b></label>
+          <label class="birth-choice"><input type="radio" name="birthResult" value="twins"><span>2</span><b>Mellizos</b></label>
+          <label class="birth-choice"><input type="radio" name="birthResult" value="stillborn"><span>✕</span><b>Mortinato</b></label>
           <label class="birth-choice"><input type="radio" name="birthResult" value="other"><span>…</span><b>Otro</b></label>
         </div>
         <label>Caravana de la cría <span class="optional">si ya la tiene</span><input id="calfTag" inputmode="numeric" placeholder="Ingresar número"></label>
@@ -128,11 +128,11 @@
   </main>
 
   <nav class="bottom-nav">
-    <button class="nav-item active" data-screen="homeScreen"><span>⌂</span><small>Inicio</small></button>
-    <button class="nav-item" data-screen="herdScreen"><span>🐄</span><small>Vacas</small></button>
-    <button class="nav-item nav-center" data-screen="calvingScreen"><span>＋</span><small>Parto</small></button>
-    <button class="nav-item" data-screen="milkingScreen"><span>◉</span><small>Ordeñe</small></button>
-    <button class="nav-item" data-screen="calvingListScreen"><span>▦</span><small>Próximas</small></button>
+    <button class="nav-item active" data-screen="homeScreen"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><small>Inicio</small></button>
+    <button class="nav-item" data-screen="herdScreen"><svg viewBox="0 0 24 24"><path d="M4.5 9C2.8 9 2 7.800 2 6c2.400 0 3.800.7 4.800 1.800"/><path d="M19.500 9c1.700 0 2.500-1.200 2.500-3-2.400 0-3.800.7-4.800 1.800"/><path d="M8.500 6 7 3.500M15.500 6 17 3.500"/><path d="M7 7.500c1.200-1.200 3-1.800 5-1.800s3.800.6 5 1.800l.9 6c.3 3-2.400 5.500-5.900 5.500s-6.200-2.500-5.900-5.500z"/><ellipse cx="12" cy="16" rx="3.400" ry="2.200"/><circle cx="9.200" cy="11" r=".7"/><circle cx="14.800" cy="11" r=".7"/></svg><small>Vacas</small></button>
+    <button class="nav-item nav-center" data-screen="calvingScreen"><span class="plus"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><small>Parto</small></button>
+    <button class="nav-item" data-screen="milkingScreen"><svg viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg><small>Ordeñe</small></button>
+    <button class="nav-item" data-screen="calvingListScreen"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><small>Próximas</small></button>
   </nav>
 
   <dialog id="editDialog">
