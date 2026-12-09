@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#24583e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Mi Tambo">
+  <title>Mi Tambo</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-mark">MT</div>
+      <div><p>GESTIÓN DEL TAMBO</p><h1>Mi Tambo</h1></div>
+    </div>
+    <button id="installBtn" class="install-btn hidden" aria-label="Instalar aplicación">＋ Instalar</button>
+  </header>
+
+  <main>
+    <section id="homeScreen" class="screen active">
+      <div class="welcome">
+        <div><h2>¿Qué necesitás hacer?</h2><p>Elegí una acción rápida.</p></div>
+      </div>
+
+      <div class="quick-actions">
+        <button class="quick primary" data-screen="calvingScreen">
+          <span class="quick-icon">＋</span><span><b>Registrar parto</b><small>Ingresar nacimiento</small></span>
+        </button>
+        <button class="quick" data-screen="addCowScreen">
+          <span class="quick-icon">🐄</span><span><b>Agregar vaca</b><small>Nueva ficha</small></span>
+        </button>
+      </div>
+
+      <div class="home-stats">
+        <button class="stat" data-filter="milking"><span class="stat-number" id="statMilking">0</span><span>En ordeñe</span></button>
+        <button class="stat" data-filter="pregnant"><span class="stat-number" id="statPregnant">0</span><span>Preñadas</span></button>
+        <button class="stat" data-filter="due"><span class="stat-number" id="statDue">0</span><span>Por parir</span></button>
+      </div>
+
+      <section class="section">
+        <div class="section-title"><h2>Próximas a parir</h2><button class="text-button" data-screen="calvingListScreen">Ver todas</button></div>
+        <div id="homeDueList" class="animal-list"></div>
+      </section>
+      <section class="section">
+        <div class="section-title"><h2>Próximas a secar</h2><button class="text-button" data-screen="dryListScreen">Ver todas</button></div>
+        <div id="homeDryList" class="animal-list"></div>
+      </section>
+    </section>
+
+    <section id="herdScreen" class="screen">
+      <div class="page-heading"><h2>Rodeo</h2><p>Buscá por número de caravana.</p></div>
+      <input id="searchInput" class="search" type="search" placeholder="🔎  Buscar caravana" autocomplete="off">
+      <div class="filter-chips" id="filters">
+        <button class="chip selected" data-filter="all">Todas</button>
+        <button class="chip" data-filter="milking">En ordeñe</button>
+        <button class="chip" data-filter="pregnant">Preñadas</button>
+        <button class="chip" data-filter="dry">Secas</button>
+        <button class="chip" data-filter="heifer">Terneras</button>
+      </div>
+      <div id="herdList" class="animal-list"></div>
+      <button class="wide-add" data-screen="addCowScreen">＋ Agregar animal</button>
+    </section>
+
+    <section id="calvingListScreen" class="screen">
+      <div class="page-heading"><h2>Próximas a parir</h2><p>Ordenadas por fecha estimada.</p></div>
+      <div id="allDueList" class="animal-list"></div>
+    </section>
+
+    <section id="dryListScreen" class="screen">
+      <div class="page-heading"><h2>Próximas a secar</h2><p>Fecha prevista de secado.</p></div>
+      <div id="allDryList" class="animal-list"></div>
+    </section>
+
+    <section id="milkingScreen" class="screen">
+      <div class="page-heading"><h2>En ordeñe</h2><p>Vacas actualmente en producción.</p></div>
+      <div id="allMilkingList" class="animal-list"></div>
+    </section>
+
+    <section id="calvingScreen" class="screen">
+      <div class="page-heading"><h2>Registrar parto</h2><p>Completá lo básico y guardá.</p></div>
+      <form id="calvingForm" class="mobile-form">
+        <label>Vaca madre <select id="motherSelect" required><option value="">Elegir caravana</option></select></label>
+        <label>Fecha del parto <input id="birthDate" type="date" required></label>
+        <div class="choice-label">¿Qué tuvo?</div>
+        <div class="birth-choices">
+          <label class="birth-choice"><input type="radio" name="birthResult" value="female" required><span>♀</span><b>Hembra</b></label>
+          <label class="birth-choice"><input type="radio" name="birthResult" value="male"><span>♂</span><b>Macho</b></label>
+          <label class="birth-choice"><input type="radio" name="birthResult" value="twins"><span>🐄</span><b>Mellizos</b></label>
+          <label class="birth-choice"><input type="radio" name="birthResult" value="stillborn"><span>—</span><b>Mortinato</b></label>
+        </div>
+        <label>Caravana de la cría <span class="optional">si ya la tiene</span><input id="calfTag" inputmode="numeric" placeholder="Ingresar número"></label>
+        <label class="toggle-row"><input id="autoHeifer" type="checkbox" checked><span><b>Si es hembra, agregarla al rodeo</b><small>Se crea su ficha como ternera.</small></span></label>
+        <label>Nota <span class="optional">opcional</span><input id="birthNote" placeholder="Ej. parto asistido"></label>
+        <button class="submit-button" type="submit">Guardar parto</button>
+      </form>
+    </section>
+
+    <section id="addCowScreen" class="screen">
+      <div class="page-heading"><h2>Agregar animal</h2><p>Crear una nueva ficha.</p></div>
+      <form id="cowForm" class="mobile-form">
+        <label>Número de caravana <input id="newTag" required inputmode="numeric" placeholder="Ej. 0284"></label>
+        <label>Nombre <span class="optional">opcional</span><input id="newName" placeholder="Nombre de la vaca"></label>
+        <label>Fecha de nacimiento <input id="newBirth" type="date"></label>
+        <label>Estado <select id="newStatus"><option value="milking">En ordeñe</option><option value="pregnant">Preñada</option><option value="dry">Seca</option><option value="heifer">Ternera / vaquillona</option></select></label>
+        <label>Fecha probable de parto <input id="newDue" type="date"></label>
+        <label>Fecha prevista de secado <input id="newDry" type="date"></label>
+        <label>Observaciones <textarea id="newNotes" rows="3" placeholder="Opcional"></textarea></label>
+        <button class="submit-button" type="submit">Guardar ficha</button>
+      </form>
+    </section>
+
+    <section id="cowDetailScreen" class="screen">
+      <div class="detail-top"><button class="back-button" data-screen="herdScreen">← Rodeo</button><button id="editCowButton" class="text-button">Editar</button></div>
+      <div id="cowDetail"></div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-screen="homeScreen"><span>⌂</span><small>Inicio</small></button>
+    <button class="nav-item" data-screen="herdScreen"><span>🐄</span><small>Rodeo</small></button>
+    <button class="nav-item nav-center" data-screen="calvingScreen"><span>＋</span><small>Parto</small></button>
+    <button class="nav-item" data-screen="milkingScreen"><span>◉</span><small>Ordeñe</small></button>
+    <button class="nav-item" data-screen="calvingListScreen"><span>▦</span><small>Agenda</small></button>
+  </nav>
+
+  <dialog id="editDialog">
+    <form id="editForm" class="mobile-form">
+      <div class="dialog-title"><h2>Editar ficha</h2><button type="button" id="closeEdit" class="close-button">×</button></div>
+      <input type="hidden" id="editId">
+      <label>Caravana <input id="editTag" required inputmode="numeric"></label>
+      <label>Nombre <input id="editName"></label>
+      <label>Estado <select id="editStatus"><option value="milking">En ordeñe</option><option value="pregnant">Preñada</option><option value="dry">Seca</option><option value="heifer">Ternera / vaquillona</option></select></label>
+      <label>Fecha probable de parto <input id="editDue" type="date"></label>
+      <label>Fecha prevista de secado <input id="editDry" type="date"></label>
+      <label>Último parto <input id="editLastCalving" type="date"></label>
+      <label>Observaciones <textarea id="editNotes" rows="3"></textarea></label>
+      <button class="submit-button" type="submit">Guardar cambios</button>
+      <button id="deleteAnimal" type="button" class="delete-button">Eliminar ficha</button>
+    </form>
+  </dialog>
+  <div id="toast" role="status" class="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
