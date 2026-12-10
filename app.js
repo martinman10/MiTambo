@@ -18,6 +18,10 @@ let currentFilter = "all";
 let selectedCowId = null;
 let deferredInstall = null;
 
+const SIZES=[["small","Chico"],["medium","Mediano"],["large","Grande"]];
+function getSize(){try{return localStorage.getItem("mi-tambo-size")||"medium"}catch{return"medium"}}
+function applySize(v){document.documentElement.dataset.size=v}
+applySize(getSize());
 const $ = id => document.getElementById(id);
 function readData(){try{const d=JSON.parse(localStorage.getItem(KEY));return Array.isArray(d)?upgradeData(d):structuredClone(initial)}catch{return structuredClone(initial)}}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(cows))}catch{showToast("No se pudo guardar. Revisá el espacio del teléfono.")}}
@@ -205,8 +209,9 @@ $("deleteAnimal").addEventListener("click",()=>{
  cows=cows.filter(x=>x.id!==c.id);selectedCowId=null;persist();$("editDialog").close();go("herdScreen");showToast("Ficha eliminada.");
 });
 $("birthDate").value=today();
+$("sizeBtn").addEventListener("click",()=>{const i=SIZES.findIndex(s=>s[0]===getSize());const n=SIZES[(i+1)%SIZES.length];try{localStorage.setItem("mi-tambo-size",n[0])}catch{}applySize(n[0]);showToast("Tamaño: "+n[1])});
 render();
 
-if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("./sw.js?v=4").then(r=>r.update()).catch(()=>{});
+if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("./sw.js?v=5").then(r=>r.update()).catch(()=>{});
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;$("installBtn").classList.remove("hidden")});
 $("installBtn").addEventListener("click",async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$("installBtn").classList.add("hidden")});
