@@ -11,7 +11,7 @@
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
   <header class="app-header">
@@ -45,12 +45,24 @@
       </div>
 
       <section class="section">
+        <div class="section-title"><h2>Para revisar</h2></div>
+        <div id="reviewPanel" class="review-panel"></div>
+      </section>
+      <section class="section">
         <div class="section-title"><h2>Próximas a parir</h2><button class="text-button" data-screen="calvingListScreen">Ver todas</button></div>
         <div id="homeDueList" class="animal-list"></div>
       </section>
       <section class="section">
         <div class="section-title"><h2>Próximas a secar</h2><button class="text-button" data-screen="dryListScreen">Ver todas</button></div>
         <div id="homeDryList" class="animal-list"></div>
+      </section>
+      <section class="section">
+        <div class="section-title"><h2>Más opciones</h2></div>
+        <div class="more-list">
+          <button class="more-row" data-screen="ecoScreen"><b>Jornada de ecografías</b><small>Marcar preñada, vacía o dudosa</small></button>
+          <button class="more-row" data-screen="balanceScreen"><b>Balance</b><small>Partos, hembras, machos, bajas</small></button>
+          <button class="more-row" data-screen="bajasScreen"><b>Bajas</b><small>Vacas vendidas o fallecidas</small></button>
+        </div>
       </section>
     </section>
 
@@ -66,6 +78,7 @@
       </div>
       <div id="herdList" class="animal-list"></div>
       <button class="wide-add" data-screen="addCowScreen">＋ Agregar animal</button>
+      <button class="text-button" style="width:100%;margin-top:8px" data-screen="bajasScreen">Ver bajas (vendidas y fallecidas)</button>
     </section>
 
     <section id="calvingListScreen" class="screen">
@@ -122,6 +135,32 @@
       </form>
     </section>
 
+    <section id="reviewScreen" class="screen">
+      <div class="detail-top"><button class="back-button" data-screen="homeScreen">← Inicio</button></div>
+      <div class="page-heading"><h2 id="reviewTitle">Para revisar</h2><p id="reviewSub"></p></div>
+      <div id="reviewList" class="animal-list"></div>
+    </section>
+
+    <section id="ecoScreen" class="screen">
+      <div class="detail-top"><button class="back-button" data-screen="homeScreen">← Inicio</button></div>
+      <div class="page-heading"><h2>Jornada de ecografías</h2><p>Tocá el resultado de cada vaca.</p></div>
+      <div class="mobile-form" style="margin-top:0"><label>Fecha de la ecografía <input id="ecoDate" type="date"></label></div>
+      <div id="ecoList" class="animal-list" style="margin-top:16px"></div>
+    </section>
+
+    <section id="balanceScreen" class="screen">
+      <div class="detail-top"><button class="back-button" data-screen="homeScreen">← Inicio</button></div>
+      <div class="page-heading"><h2>Balance</h2><p>Resumen en números.</p></div>
+      <div class="filter-chips"><button class="chip" data-bperiod="month">Este mes</button><button class="chip" data-bperiod="six">6 meses</button><button class="chip selected" data-bperiod="year">Este año</button><button class="chip" data-bperiod="all">Todo</button></div>
+      <div id="balanceGrid" class="balance-grid"></div>
+    </section>
+
+    <section id="bajasScreen" class="screen">
+      <div class="detail-top"><button class="back-button" data-screen="herdScreen">← Vacas</button></div>
+      <div class="page-heading"><h2>Bajas</h2><p>Vacas vendidas o fallecidas. Guardan todo su historial.</p></div>
+      <div id="bajasList" class="animal-list"></div>
+    </section>
+
     <section id="cowDetailScreen" class="screen">
       <div class="detail-top"><button class="back-button" data-screen="herdScreen">← Vacas</button><button id="editCowButton" class="text-button">Editar</button></div>
       <div id="cowDetail"></div>
@@ -155,6 +194,22 @@
       <button id="deleteAnimal" type="button" class="delete-button">Eliminar ficha</button>
     </form>
   </dialog>
+  <dialog id="bajaDialog">
+    <form id="bajaForm" class="mobile-form">
+      <div class="dialog-title"><h2 id="bajaTitle">Dar de baja</h2><button type="button" id="closeBaja" class="close-button">×</button></div>
+      <div class="choice-label">¿Qué pasó con la vaca?</div>
+      <div class="birth-choices">
+        <label class="birth-choice"><input type="radio" name="bajaType" value="sold" required><span>$</span><b>Vendida</b></label>
+        <label class="birth-choice"><input type="radio" name="bajaType" value="dead"><span>✕</span><b>Fallecida</b></label>
+      </div>
+      <label>Fecha <input id="bajaDate" type="date" required></label>
+      <label>Motivo <span class="optional">opcional</span><input id="bajaReason" list="bajaReasons" placeholder="Ej. baja producción"></label>
+      <datalist id="bajaReasons"><option value="Baja producción"><option value="Problema reproductivo"><option value="Mastitis"><option value="Enfermedad"><option value="Accidente"><option value="Complicaciones de parto"></datalist>
+      <label id="bajaPriceRow" class="hidden">Precio de venta <span class="optional">opcional</span><input id="bajaPrice" inputmode="decimal" placeholder="Ej. 1200"></label>
+      <p class="detail-notes" style="margin:0">La vaca sale de la lista, pero queda guardada en Bajas con todo su historial.</p>
+      <button class="submit-button" type="submit">Confirmar baja</button>
+    </form>
+  </dialog>
   <dialog id="photoDialog">
     <div class="dialog-title"><h2>Foto</h2><button type="button" id="closePhoto" class="close-button">×</button></div>
     <img id="photoView" class="photo-view" alt="Foto de la vaca">
@@ -163,6 +218,6 @@
   </dialog>
   <input id="photoInput" type="file" accept="image/*" hidden>
   <div id="toast" role="status" class="toast"></div>
-  <script src="app.js?v=5"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>
