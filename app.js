@@ -5,10 +5,14 @@ const RESULT = {female:"Hembra",male:"Macho",twins:"Mellizos",stillborn:"Mortina
 const NAV_OF = {dryListScreen:"calvingListScreen",cowDetailScreen:"herdScreen",reviewScreen:"homeScreen",ecoScreen:"homeScreen",balanceScreen:"homeScreen",bajasScreen:"herdScreen"};
 // Única vaca cargada. No hay datos de ejemplo.
 const initial = [
- {id:"1",tag:"30",name:"",status:"pregnant",due:"2027-02-15",dry:"",birth:"",lastCalving:"2026-03-25",notes:"",mother:"",bull:"Battisti (432)",calvingCount:5,liters:21,ecoDate:"2026-11-15",calves:[]}
+ {id:"1",tag:"30",name:"",status:"milking",preg:true,due:"2027-02-15",dry:"",birth:"",lastCalving:"2026-03-25",notes:"",mother:"",bull:"Battisti (432)",calvingCount:5,liters:21,ecoDate:"2026-11-15",calves:[]}
 ];
 // Si la vaca 30 quedó guardada con la versión anterior (sin litros), se le cargan los datos nuevos.
+function isPreg(c){return !!c.preg||(!!c.due&&c.status!=="heifer")}
+function labelsOf(c){if(c.baja)return[BAJA[c.baja.type]];const l=[];if(isPreg(c))l.push("Preñada");l.push(c.status==="heifer"?"Ternera":STATUS[c.status]==="Preñada"?"En ordeñe":STATUS[c.status]||"Animal");return l}
+function primaryState(c){return c.baja?(c.baja.type==="sold"?"sold":"dead"):isPreg(c)?"pregnant":c.status}
 function upgradeData(list){
+ list.forEach(x=>{if(x.status==="pregnant"){x.preg=true;x.status=(x.liters||x.lastCalving)?"milking":"dry"}if(x.preg===undefined)x.preg=!!x.due});
  const c=list.find(x=>x.id==="1"&&x.tag==="30");
  if(c&&c.liters===undefined&&c.ecoDate===undefined){Object.assign(c,{due:"2027-02-15",lastCalving:"2026-03-25",bull:"Battisti (432)",liters:21,ecoDate:"2026-11-15"})}
  if(c&&c.bull==="Battisti")c.bull="Battisti (432)";
@@ -42,13 +46,15 @@ function go(screenId){
  render();
 }
 function card(c,sub=""){
- return `<button class="animal-card" data-cow="${esc(c.id)}"><span class="animal-icon"><img src="icon.svg" alt=""></span><span class="animal-main"><strong>Caravana ${esc(c.tag)}${c.name?` · ${esc(c.name)}`:""}</strong><small>${esc(sub|| (c.due?`Parto: ${fmt(c.due)}`:"Abrir ficha del animal"))}</small></span><span class="status ${c.baja?(c.baja.type==="sold"?"sold":"dead"):c.status}">${c.baja?BAJA[c.baja.type]:(STATUS[c.status]||"Animal")}</span></button>`;
+ const t=String(c.tag);const sz=t.length>=6?" t-xs":t.length>=4?" t-sm":"";
+ const info=(c.name?esc(c.name)+" · ":"")+esc(sub||(c.due?`Parto: ${fmt(c.due)}`:"Abrir ficha del animal"));
+ return `<button class="animal-card st-${primaryState(c)}" data-cow="${esc(c.id)}"><span class="animal-icon tagbox${sz}">${esc(t)}</span><span class="animal-main"><strong>${labelsOf(c).join(" · ")}</strong><small>${info}</small></span></button>`;
 }
 function active(){return cows.filter(c=>!c.baja)}
 function empty(msg){return `<div class="empty">${msg}</div>`}
 function renderSummary(){
  $("statMilking").textContent=active().filter(c=>c.status==="milking").length;
- $("statPregnant").textContent=active().filter(c=>c.due&&c.status!=="heifer").length;
+ $("statPregnant").textContent=active().filter(isPreg).length;
  $("statDue").textContent=active().filter(c=>c.due&&daysTo(c.due)>=0&&daysTo(c.due)<=30).length;
 }
 function dueCows(){return active().filter(c=>c.due&&c.status!=="heifer").sort((a,b)=>a.due.localeCompare(b.due))}
@@ -63,9 +69,9 @@ function renderAgenda(target,list,type){
 }
 function renderHerd(){
  const q=$("searchInput").value.trim().toLowerCase();
- const list=active().filter(c=>(`${c.tag} ${c.name||""}`).toLowerCase().includes(q)&&(currentFilter==="all"||c.status===currentFilter))
+ const list=active().filter(c=>(`${c.tag} ${c.name||""}`).toLowerCase().includes(q)&&(currentFilter==="all"||(currentFilter==="pregnant"?isPreg(c):c.status===currentFilter)))
  .sort((a,b)=>a.tag.localeCompare(b.tag,"es",{numeric:true}));
- $("herdList").innerHTML=list.length?list.map(c=>card(c,c.due?`Parto previsto: ${fmt(c.due)}`:STATUS[c.status])).join(""):empty(active().length?"No encontré vacas con esa caravana.":"Todavía no hay vacas cargadas.");
+ $("herdList").innerHTML=list.length?list.map(c=>card(c,c.due?`Parto previsto: ${fmt(c.due)}`:"Abrir ficha")).join(""):empty(active().length?"No encontré vacas con esa caravana.":"Todavía no hay vacas cargadas.");
 }
 function renderMilking(){
  const list=active().filter(c=>c.status==="milking").sort((a,b)=>a.tag.localeCompare(b.tag,"es",{numeric:true}));
@@ -108,8 +114,8 @@ async function loadPhotos(){
 function renderDetail(){
  const c=cows.find(x=>x.id===selectedCowId);if(!c)return;
  const canCalve=c.status!=="heifer"&&!c.baja;
- $("cowDetail").innerHTML=`<div class="detail-card"><p class="detail-tag">Caravana ${esc(c.tag)}</p><p class="detail-name">${esc(c.name||"Ficha individual")}</p><span class="status ${c.status}">${STATUS[c.status]}</span><div class="detail-grid">
- ${field("Estado",STATUS[c.status])}
+ $("cowDetail").innerHTML=`<div class="detail-card"><p class="detail-tag">Caravana ${esc(c.tag)}</p><p class="detail-name">${esc(c.name||"Ficha individual")}</p><div class="pills">${labelsOf(c).map((l,i)=>`<span class="status ${l==="Preñada"?"pregnant":c.baja?(c.baja.type==="sold"?"sold":"dead"):c.status}">${l}</span>`).join("")}</div><div class="detail-grid">
+ ${field("Estado",labelsOf(c).join(" · "))}
  ${field("Cantidad de partos",c.calvingCount??0)}
  ${field("Último parto",fmt(c.lastCalving))}
  ${field("Lactancia (aprox.)",lactationText(c))}
@@ -141,7 +147,7 @@ function render(){
 const REVIEW={
  dry:{title:"Secado pendiente",sub:"Ya llegó la fecha prevista de secado",list:()=>dryCows().filter(c=>daysTo(c.dry)<=0),text:c=>`Secado: ${fmt(c.dry)}`},
  due:{title:"Parto próximo",sub:"Paren en los próximos 7 días (o ya pasó la fecha)",list:()=>dueCows().filter(c=>daysTo(c.due)<=7),text:c=>{const n=daysTo(c.due);return `${fmt(c.due)} · ${n<0?"fecha pasada":n===0?"hoy":"en "+n+" días"}`}},
- eco:{title:"Pendientes de ecografía",sub:"Preñadas sin fecha de ecografía",list:()=>active().filter(c=>c.status==="pregnant"&&!c.ecoDate),text:()=>"Sin ecografía cargada"}
+ eco:{title:"Pendientes de ecografía",sub:"Preñadas sin fecha de ecografía",list:()=>active().filter(c=>isPreg(c)&&!c.ecoDate),text:()=>"Sin ecografía cargada"}
 };
 function renderReviewPanel(){
  const el=$("reviewPanel");if(!el)return;
@@ -194,7 +200,7 @@ function syncBajaForm(){
 }
 function openEdit(id){
  const c=cows.find(x=>x.id===id);if(!c)return;selectedCowId=id;
- $("editId").value=c.id;$("editTag").value=c.tag;$("editName").value=c.name||"";$("editStatus").value=c.status;
+ $("editId").value=c.id;$("editTag").value=c.tag;$("editName").value=c.name||"";$("editStatus").value=c.status;$("editPreg").checked=isPreg(c);
  $("editCount").value=c.calvingCount??0;$("editBull").value=c.bull||"";$("editLiters").value=c.liters||"";$("editEco").value=c.ecoDate||"";
  $("editDue").value=c.due||"";$("editDry").value=c.dry||"";$("editLastCalving").value=c.lastCalving||"";$("editNotes").value=c.notes||"";
  $("editDialog").showModal();
@@ -256,11 +262,11 @@ $("calvingForm").addEventListener("submit",e=>{
   if(!calfTag){showToast("Para agregarla como vaca, escribí la caravana de la cría.");return}
   if(cows.some(c=>c.tag.toLowerCase()===calfTag.toLowerCase())){showToast("Ya existe un animal con esa caravana.");return}
  }
- mother.lastCalving=date;mother.status="milking";mother.due="";mother.dry="";mother.bull="";
+ mother.lastCalving=date;mother.status="milking";mother.preg=false;mother.due="";mother.dry="";mother.bull="";
  mother.calvingCount=(Number(mother.calvingCount)||0)+1;
  mother.calves=mother.calves||[];mother.calves.push({date,result:RESULT[result],calfTag,note});
  if(addCalf){
-  cows.push({id:crypto.randomUUID(),tag:calfTag,name:"",status:"heifer",due:"",dry:"",birth:date,lastCalving:"",notes:"",mother:mother.tag,bull:"",calvingCount:0,calves:[]});
+  cows.push({id:crypto.randomUUID(),tag:calfTag,name:"",status:"heifer",preg:false,due:"",dry:"",birth:date,lastCalving:"",notes:"",mother:mother.tag,bull:"",calvingCount:0,calves:[]});
  }
  persist();$("calvingForm").reset();$("birthDate").value=today();syncHeiferRow();
  selectedCowId=mother.id;go("cowDetailScreen");showToast(addCalf?"Parto guardado. Cría agregada a las vacas.":"Parto guardado.");
@@ -269,7 +275,7 @@ $("cowForm").addEventListener("submit",e=>{
  e.preventDefault();const tag=$("newTag").value.trim();
  if(cows.some(c=>c.tag.toLowerCase()===tag.toLowerCase())){showToast("Ya existe esa caravana.");return}
  const due=$("newDue").value;
- cows.push({id:crypto.randomUUID(),tag,name:$("newName").value.trim(),status:$("newStatus").value,due,dry:$("newDry").value||(due?addDays(due,-60):""),birth:"",lastCalving:"",notes:$("newNotes").value.trim(),mother:"",bull:$("newBull").value.trim(),calvingCount:Number($("newCount").value)||0,liters:Number($("newLiters").value)||0,ecoDate:$("newEco").value,calves:[]});
+ cows.push({id:crypto.randomUUID(),tag,name:$("newName").value.trim(),status:$("newStatus").value,preg:$("newPreg").checked||!!due,due,dry:$("newDry").value||(due?addDays(due,-60):""),birth:"",lastCalving:"",notes:$("newNotes").value.trim(),mother:"",bull:$("newBull").value.trim(),calvingCount:Number($("newCount").value)||0,liters:Number($("newLiters").value)||0,ecoDate:$("newEco").value,calves:[]});
  persist();$("cowForm").reset();go("herdScreen");showToast("Ficha creada.");
 });
 $("editCowButton").addEventListener("click",()=>openEdit(selectedCowId));
@@ -277,7 +283,7 @@ $("closeEdit").addEventListener("click",()=>$("editDialog").close());
 $("editForm").addEventListener("submit",e=>{
  e.preventDefault();const c=cows.find(x=>x.id===$("editId").value);if(!c)return;
  const tag=$("editTag").value.trim();if(cows.some(x=>x.tag.toLowerCase()===tag.toLowerCase()&&x.id!==c.id)){showToast("Ya existe esa caravana.");return}
- Object.assign(c,{tag,name:$("editName").value.trim(),status:$("editStatus").value,calvingCount:Number($("editCount").value)||0,bull:$("editBull").value.trim(),liters:Number($("editLiters").value)||0,ecoDate:$("editEco").value,due:$("editDue").value,dry:$("editDry").value,lastCalving:$("editLastCalving").value,notes:$("editNotes").value.trim()});
+ Object.assign(c,{tag,name:$("editName").value.trim(),status:$("editStatus").value,preg:$("editPreg").checked,calvingCount:Number($("editCount").value)||0,bull:$("editBull").value.trim(),liters:Number($("editLiters").value)||0,ecoDate:$("editEco").value,due:$("editDue").value,dry:$("editDry").value,lastCalving:$("editLastCalving").value,notes:$("editNotes").value.trim()});
  persist();$("editDialog").close();render();showToast("Ficha actualizada.");
 });
 $("deleteAnimal").addEventListener("click",()=>{
@@ -290,6 +296,6 @@ $("birthDate").value=today();
 $("sizeBtn").addEventListener("click",()=>{const i=SIZES.findIndex(s=>s[0]===getSize());const n=SIZES[(i+1)%SIZES.length];try{localStorage.setItem("mi-tambo-size",n[0])}catch{}applySize(n[0]);showToast("Tamaño: "+n[1])});
 render();
 
-if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("./sw.js?v=6").then(r=>r.update()).catch(()=>{});
+if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("./sw.js?v=7").then(r=>r.update()).catch(()=>{});
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;$("installBtn").classList.remove("hidden")});
 $("installBtn").addEventListener("click",async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$("installBtn").classList.add("hidden")});

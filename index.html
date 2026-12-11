@@ -11,7 +11,7 @@
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
   <header class="app-header">
@@ -123,7 +123,8 @@
       <form id="cowForm" class="mobile-form">
         <label>Número de caravana <input id="newTag" required inputmode="numeric" placeholder="Ej. 0284"></label>
         <label>Nombre <span class="optional">opcional</span><input id="newName" placeholder="Nombre de la vaca"></label>
-        <label>Estado <select id="newStatus"><option value="milking">En ordeñe</option><option value="pregnant">Preñada</option><option value="dry">Seca</option><option value="heifer">Ternera / vaquillona</option></select></label>
+        <label>Estado <select id="newStatus"><option value="milking">En ordeñe</option><option value="dry">Seca</option><option value="heifer">Ternera / vaquillona</option></select></label>
+        <label class="toggle-row"><input id="newPreg" type="checkbox"><span><b>Está preñada</b><small>Se puede estar preñada y en ordeñe a la vez.</small></span></label>
         <label>Cantidad de partos <input id="newCount" type="number" inputmode="numeric" min="0" placeholder="0"></label>
         <label>Fecha probable de parto <span class="optional">opcional</span><input id="newDue" type="date"></label>
         <label>Toro del que está preñada <span class="optional">número o nombre, opcional</span><input id="newBull" placeholder="Ej. Battisti"></label>
@@ -181,7 +182,8 @@
       <input type="hidden" id="editId">
       <label>Caravana <input id="editTag" required inputmode="numeric"></label>
       <label>Nombre <input id="editName"></label>
-      <label>Estado <select id="editStatus"><option value="milking">En ordeñe</option><option value="pregnant">Preñada</option><option value="dry">Seca</option><option value="heifer">Ternera / vaquillona</option></select></label>
+      <label>Estado <select id="editStatus"><option value="milking">En ordeñe</option><option value="dry">Seca</option><option value="heifer">Ternera / vaquillona</option></select></label>
+        <label class="toggle-row"><input id="editPreg" type="checkbox"><span><b>Está preñada</b><small>Se puede estar preñada y en ordeñe a la vez.</small></span></label>
       <label>Cantidad de partos <input id="editCount" type="number" inputmode="numeric" min="0"></label>
       <label>Fecha probable de parto <input id="editDue" type="date"></label>
       <label>Toro del que está preñada <input id="editBull"></label>
@@ -218,6 +220,6 @@
   </dialog>
   <input id="photoInput" type="file" accept="image/*" hidden>
   <div id="toast" role="status" class="toast"></div>
-  <script src="app.js?v=6"></script>
+  <script src="app.js?v=7"></script>
 </body>
 </html>

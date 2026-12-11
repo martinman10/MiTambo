@@ -173,3 +173,10 @@ body{background:linear-gradient(180deg,#f1f4ee 0,#f7f6f1 320px) fixed,var(--bg)}
 .balance-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .tile{background:#fff;border:1px solid var(--line);border-radius:1.25rem;padding:1rem;display:flex;flex-direction:column;gap:4px;color:var(--muted);font-weight:700;box-shadow:var(--shadow)}
 .tile-n{font:800 2.2rem 'Manrope',sans-serif;color:var(--green);line-height:1.1}
+
+/* Tarjetas: número de caravana y estados */
+.tagbox{color:#fff;font:800 1.55rem 'Manrope',sans-serif;letter-spacing:-.03em}
+.tagbox.t-sm{font-size:1.15rem}.tagbox.t-xs{font-size:.9rem}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.animal-main strong{font-size:1.2rem}
+.animal-card.st-milking::before{background:#3f8a63}.animal-card.st-pregnant::before{background:#4a78c4}.animal-card.st-dry::before{background:#d49a2a}.animal-card.st-heifer::before{background:#8a63c0}.animal-card.st-sold::before{background:#4a78c4}.animal-card.st-dead::before{background:#a33d36}
